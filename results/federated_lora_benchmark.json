@@ -1,0 +1,9 @@
+{
+    "paradigm": "Green-FedDTI (LoRA r=8)",
+    "trainable_parameters": 5128,
+    "uplink_per_client_round_mb": 0.01956,
+    "total_comm_mb": 0.23474,
+    "test_pcc": 0.8393,
+    "test_scc": 0.8035,
+    "test_rmse_raw": 1.5607
+}

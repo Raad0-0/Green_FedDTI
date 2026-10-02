@@ -1,0 +1,29 @@
+[
+    {
+        "keep_ratio": 1.0,
+        "sparsity": "0%",
+        "uplink_client_round_mb": 1.456,
+        "total_comm_mb": 17.467,
+        "test_pcc": 0.867,
+        "test_scc": 0.8423,
+        "test_rmse_raw": 1.4462
+    },
+    {
+        "keep_ratio": 0.5,
+        "sparsity": "50%",
+        "uplink_client_round_mb": 0.728,
+        "total_comm_mb": 8.733,
+        "test_pcc": 0.8677,
+        "test_scc": 0.8438,
+        "test_rmse_raw": 1.4301
+    },
+    {
+        "keep_ratio": 0.2,
+        "sparsity": "80%",
+        "uplink_client_round_mb": 0.291,
+        "total_comm_mb": 3.493,
+        "test_pcc": 0.8644,
+        "test_scc": 0.8387,
+        "test_rmse_raw": 1.4576
+    }
+]

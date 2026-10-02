@@ -1,0 +1,12 @@
+{
+    "cache_on": {
+        "duration_sec": 0.29,
+        "energy_mwh": 2.7255
+    },
+    "cache_off": {
+        "duration_sec": 4.48,
+        "energy_mwh": 38.3056
+    },
+    "speedup_ratio": 15.46,
+    "energy_reduction_pct": 92.88
+}

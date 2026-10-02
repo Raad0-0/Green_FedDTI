@@ -1,0 +1,49 @@
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+
+\subsection{Datasets and Feature Representations}
+We evaluate our framework using pharmacogenomic screening benchmarks from the Genomics of Drug Sensitivity in Cancer (GDSC) repository and transcriptomic profiles from the Cancer Cell Line Encyclopedia (CCLE) \cite{nguyen2021graphdta, das2023leveraging}.
+
+\paragraph{Historical Pretraining Cohort (Stage A):}
+For centralized representation learning, we employ the GDSC1 release comprising historical drug sensitivity assays. Molecular SMILES strings are parsed into topological graphs using RDKit, extracting a 9-dimensional attribute vector per atom. Cellular profiles are mapped using COSMIC identifiers to CCLE microRNA expression matrices ($734$ mature miRNAs normalized to $\ln(\text{TPM} + 1)$). The combined Stage A pretraining set contains $100{,}184$ verified screening triplets.
+
+\paragraph{Prospective Federated Cohort (Stage B):}
+To evaluate model adaptability under prospective compound shifts and assay discrepancies, Stage B utilizes the updated GDSC2 screening set. Model targets correspond to normalized natural log-transformed half-maximal inhibitory concentration values, defined as $y = (\ln(\text{IC}_{50}) - \mu_y) / \sigma_y$, where global distribution parameters are fixed at $\mu_y = 2.0832$ and $\sigma_y = 2.6980$.
+
+\subsection{Non-IID Federated Silo Partitioning}
+To emulate realistic clinical and institutional data fragmentation, the Stage B cohort is partitioned non-IID across $K = 4$ decentralized institutional clients according to primary tissue lineages:
+\begin{itemize}
+    \item \textbf{Client 1 (Lung):} $4{,}182$ screening triplets across non-small cell and small cell lung carcinoma lines.
+    \item \textbf{Client 2 (Haematopoietic \& Lymphoid):} $3{,}514$ screening triplets derived from leukemia and lymphoma lineages.
+    \item \textbf{Client 3 (Breast):} $3{,}241$ screening triplets from primary mammary adenocarcinoma lines.
+    \item \textbf{Client 4 (Esophagus/Stomach):} $3{,}010$ screening triplets from upper digestive tract malignancies.
+\end{itemize}
+This yields a pooled collaborative training set of $13{,}947$ samples. To evaluate genuine out-of-silo prospective generalizability, models are evaluated on a held-out test partition comprising $19{,}603$ screening triplets from remaining tissue lineages (e.g., central nervous system, skin, kidney, and ovary) that are strictly excluded from all client training subsets.
+
+\subsection{Comparative Baselines}
+We compare \textbf{Green-FedDTI} against four standard operational paradigms:
+\begin{enumerate}
+    \item \textbf{Run 1: Centralized Full Fine-Tuning (Ceiling):} All client partitions are pooled into a single server, updating all $381{,}572$ parameters of the dual-branch backbone and regressor.
+    \item \textbf{Run 0: Centralized LoRA (PEFT Bound):} All client partitions are pooled centrally, but training is restricted to the low-rank adapters ($r = 8$, $5{,}128$ trainable parameters) over cached embeddings.
+    \item \textbf{Run 3: Local-Only (Non-Collaborative Floor):} Each client trains an independent model exclusively on its private lineage data without federated collaboration.
+    \item \textbf{Run 2: FedAvg Full Model (Dense Federated Baseline):} Standard Federated Averaging communicating all model weights ($381{,}572$ parameters, $17.47$~MB total uplink) over online graph representations without caching.
+    \item \textbf{Run 4: Green-FedDTI (Proposed):} Parameter-efficient federated tuning ($r \in \{4, 8, 16\}$) executed over precomputed cached embeddings with independent adapter matrix averaging.
+\end{enumerate}
+
+\subsection{Physical Hardware Profiling and Instrumentation}
+To capture realistic compute overhead rather than relying exclusively on theoretical FLOP estimations, all benchmarks are instrumented with \texttt{CodeCarbon} (\texttt{OfflineEmissionsTracker}, country code ISO \texttt{"BGD"}) \cite{fischer2025ground}. Energy tracking profiles the isolated execution process, logging wall-clock duration (seconds) and compute energy consumption ($\text{mWh}$).
+
+Profiling is executed across two distinct physical hardware tiers:
+\begin{itemize}
+    \item \textbf{Edge Tier (Host CPU):} Local x86 processor (AMD/Intel architecture) executing training routines purely on CPU threads to evaluate low-power institutional deployment.
+    \item \textbf{Cloud Tier (Server GPU):} Cloud-based Nvidia Tesla T4 GPU ($16$~GB VRAM) monitored via NVIDIA Management Library (NVML) interfaces.
+\end{itemize}
+
+\subsection{Evaluation Metrics}
+Model predictive performance is evaluated using:
+\begin{enumerate}
+    \item \textbf{Pearson Correlation Coefficient (PCC, $r$):} Measuring linear concordance between predicted and experimentally observed $\ln(\text{IC}_{50})$ values.
+    \item \textbf{Spearman's Rank Correlation Coefficient (SCC, $\rho$):} Evaluating monotonic ranking consistency across compounds.
+    \item \textbf{Root Mean Squared Error (Raw RMSE):} Quantifying prediction error rescaled to original natural log concentration units ($\mu\text{M}$).
+    \item \textbf{Communication Payload (MB):} Sum of uplink byte volume transferred across all clients during training.
+\end{enumerate}

@@ -1,0 +1,68 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Problem Formulation}
+Let $\mathcal{C}$ denote a collection of human cancer cell lines characterized by microRNA expression profiles, and let $\mathcal{D}$ denote a library of small-molecule compounds represented by 2D molecular graphs. We formulate drug response prediction as a regression task where the objective is to predict the half-maximal inhibitory concentration $y = \ln(\text{IC}_{50}) \in \mathbb{R}$ for an arbitrary pair $(c, d) \in \mathcal{C} \times \mathcal{D}$. 
+
+In our decentralized setting, the global dataset is partitioned across $K = 4$ disjoint institutional clients (silos), where each client $k \in \{1, \dots, K\}$ holds a private partition $\mathcal{D}_k = \{(c_i, d_i, y_i)\}_{i=1}^{n_k}$ structured according to primary tissue lineages. The goal is to collaboratively train an accurate predictive model on $\bigcup_{k=1}^K \mathcal{D}_k$ without transmitting raw genomic profiles, molecular structures, or response measurements to a central server.
+
+\subsection{Backbone Architecture}
+Our framework employs a dual-branch neural network designed to extract low-dimensional embeddings from both molecular graphs and transcriptomic vectors prior to multimodal fusion.
+
+\paragraph{Molecular Graph Branch (GIN):}
+Each compound $d \in \mathcal{D}$ is represented as an undirected graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, where vertices $v \in \mathcal{V}$ correspond to atoms (encoded with a 9-dimensional attribute vector detailing element type, formal charge, degree, implicit valence, and aromaticity) and edges $e_{uv} \in \mathcal{E}$ represent chemical bonds. Structural representations are learned using a 3-layer Graph Isomorphism Network (GIN). The node update at layer $l \in \{1, 2, 3\}$ is defined as:
+\begin{equation}
+    h_v^{(l)} = \text{MLP}^{(l)} \left( (1 + \epsilon^{(l)}) h_v^{(l-1)} + \sum_{u \in \mathcal{N}(v)} h_u^{(l-1)} \right),
+\end{equation}
+where $\epsilon$ is a learnable parameter, $\mathcal{N}(v)$ denotes the immediate topological neighborhood of node $v$, and each $\text{MLP}^{(l)}$ consists of two linear layers with intervening Batch Normalization and ReLU activations. To capture multi-scale structural semantics, node representations from the terminal layer are aggregated via concatenated global mean and sum pooling:
+\begin{equation}
+    z_{\text{drug}} = \text{ReLU} \left( W_{\text{proj}} \left[ \frac{1}{|\mathcal{V}|} \sum_{v \in \mathcal{V}} h_v^{(3)} \;\Big\|\; \sum_{v \in \mathcal{V}} h_v^{(3)} \right] \right) \in \mathbb{R}^{128}.
+\end{equation}
+
+\paragraph{MicroRNA Expression Branch (MLP):}
+For each cell line $c \in \mathcal{C}$, the input profile $x_c \in \mathbb{R}^{734}$ comprises log-transformed mature microRNA expression values ($\ln(\text{TPM} + 1)$). The cellular representation is extracted via a multi-layer perceptron:
+\begin{equation}
+    z_{\text{cell}} = \text{MLP}_{\text{cell}}(x_c) \in \mathbb{R}^{128},
+\end{equation}
+incorporating Layer Normalization, ReLU activations, and dropout ($p = 0.2$).
+
+\paragraph{Multimodal Fusion Regressor:}
+The extracted drug and cellular representations are concatenated into a joint multimodal embedding $z_{\text{fused}} = [z_{\text{drug}} \,\|\, z_{\text{cell}}] \in \mathbb{R}^{256}$. This representation is mapped to the scalar response $\hat{y}$ through a parameterized regression head:
+\begin{equation}
+    \hat{y} = \Phi(z_{\text{fused}}; \Theta_{\text{reg}}),
+\end{equation}
+where $\Phi$ comprises sequential linear transformations ($256 \to 128 \to 64 \to 1$) interleaved with Batch Normalization and dropout regularizers.
+
+\subsection{Two-Stage Training Protocol}
+
+\paragraph{Stage A: Centralized Representation Learning:}
+To establish generalized multimodal representations, the complete architecture $\Theta = \{\Theta_{\text{GIN}}, \Theta_{\text{cell}}, \Theta_{\text{reg}}\}$ is pretrained on historical screening data $\mathcal{D}_{\text{pre}}$ (GDSC1) by minimizing the Mean Squared Error (MSE):
+\begin{equation}
+    \mathcal{L}_{\text{MSE}}(\Theta) = \frac{1}{|\mathcal{D}_{\text{pre}}|} \sum_{i=1}^{|\mathcal{D}_{\text{pre}}|} \left( y_i - \hat{y}_i \right)^2.
+\end{equation}
+Centralized pretraining ensures that the topological graph convolutions and transcriptomic projections converge to expressive base feature distributions prior to decentralized deployment.
+
+\paragraph{Offline Feature Caching:}
+Following Stage A, the feature extraction backbones $\Theta_{\text{GIN}}$ and $\Theta_{\text{cell}}$ are frozen permanently. Because chemical structures and microRNA expressions are invariant across local federated rounds, computing online graph convolutions on edge clients wastes significant processing power. For each client $k$, we precompute static embeddings:
+\begin{equation}
+    \mathcal{Z}_k = \left\{ \left( [z_{\text{drug}}^{(i)} \,\|\, z_{\text{cell}}^{(i)}], \, y_i \right) \;\Big|\; (c_i, d_i, y_i) \in \mathcal{D}_k \right\}.
+\end{equation}
+During all subsequent federated rounds, local optimization is performed directly over the cached matrix $\mathcal{Z}_k \subset \mathbb{R}^{n_k \times 256}$, eliminating graph convolutions and feature extraction overhead entirely.
+
+\subsection{Parameter-Efficient Federated Fine-Tuning (Stage B)}
+To enable rapid, energy-efficient client adaptation under tight network constraints, Low-Rank Adaptation (LoRA) is injected into the linear layers of the regression head $\Phi$. For each target linear layer with frozen base weights $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$, parameter updates are factorized into two low-rank matrices:
+\begin{equation}
+    W = W_0 + \frac{\alpha}{r} B A,
+\end{equation}
+where $A \in \mathbb{R}^{r \times d_{\text{in}}}$ is initialized via Kaiming uniform initialization, $B \in \mathbb{R}^{d_{\text{out}} \times r}$ is initialized to zero, $r \ll \min(d_{\text{in}}, d_{\text{out}})$ represents the rank, and $\alpha$ is a constant scaling factor. The base weights $W_0$ remain frozen, restricting backpropagation strictly to $\{A, B\}$.
+
+\paragraph{Independent LoRA Matrix Aggregation:}
+Standard Federated Averaging (FedAvg) over product matrices introduces aggregation discrepancies due to the non-commutativity of low-rank matrix products:
+\begin{equation}
+    \frac{1}{K} \sum_{k=1}^K B_k A_k \neq \left( \frac{1}{K} \sum_{k=1}^K B_k \right) \left( \frac{1}{K} \sum_{k=1}^K A_k \right).
+\end{equation}
+To avoid higher-order aggregation distortion while retaining minimal payload sizes, our central server collects and independently averages the raw factorized matrices:
+\begin{equation}
+    \bar{A}^{(t+1)} = \sum_{k=1}^K \frac{n_k}{N} A_k^{(t+1)}, \quad \bar{B}^{(t+1)} = \sum_{k=1}^K \frac{n_k}{N} B_k^{(t+1)},
+\end{equation}
+where $N = \sum_{k=1}^K n_k$. The aggregated tuples $(\bar{A}^{(t+1)}, \bar{B}^{(t+1)})$ are subsequently broadcast to all participating clients for the next communication round.

@@ -1,0 +1,33 @@
+# Virtual Environment
+venv/
+.env
+env/
+
+# Python / Testing cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Model checkpoints & training runs
+checkpoints/
+logs/
+
+# Data: ignore everything in data/, but keep data/processed/
+data/*
+!data/processed/
+!data/processed/**
+!data/.gitkeep
+
+# Archives and local reference files
+*.zip
+kaggle_assets.zip
+path.txt
+
+# OS & IDE metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

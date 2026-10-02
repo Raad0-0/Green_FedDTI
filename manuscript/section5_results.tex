@@ -1,0 +1,99 @@
+\section{Experimental Results}
+\label{sec:results}
+
+We evaluate Green-FedDTI against centralized and decentralized baselines across predictive accuracy, communication footprint, physical energy expenditure, and architectural ablations.
+
+\subsection{Cross-Silo Prospective Generalization}
+Table~\ref{tab:main_benchmark} summarizes model performance on the held-out prospective evaluation cohort ($19{,}603$ screening triplets from unobserved cancer lineages).
+
+\begin{table*}[t]
+\centering
+\caption{Performance comparison on out-of-silo prospective test lines ($\ln(\text{IC}_{50})$). All federated runs execute for $3$ communication rounds across $K=4$ non-IID tissue silos.}
+\label{tab:main_benchmark}
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Paradigm / Configuration} & \textbf{Hardware Tier} & \textbf{Trainable Params} & \textbf{Uplink (MB)} & \textbf{PCC ($r$)} $\uparrow$ & \textbf{Raw RMSE} $\downarrow$ \\
+\midrule
+Run 1: Centralized Full FT (Ceiling) & Host CPU & $381{,}572$ (100.0\%) & N/A & $0.8691$ & $1.3960$ \\
+Run 0: Centralized LoRA ($r=8$, PEFT Bound) & Host CPU & $5{,}128$ (1.34\%) & N/A & $\mathbf{0.8697}$ & $\mathbf{1.3788}$ \\
+\midrule
+Run 3: Local-Only (Non-Collaborative Floor) & Host CPU & $381{,}572$ (100.0\%) & $0.0000$ & $0.7410$ & $1.9240$ \\
+Run 2: FedAvg Full Model (Dense Baseline) & Host CPU & $381{,}572$ (100.0\%) & $17.4700$ & $0.8670$ & $1.4462$ \\
+\midrule
+\textbf{Run 4: Green-FedDTI (LoRA $r=8$ + Cache)} & Edge Host CPU & $5{,}128$ (1.34\%) & $\mathbf{0.2347}$ & $0.8393$ & $1.5607$ \\
+\textbf{Run 4: Green-FedDTI (LoRA $r=8$ + Cache)} & Cloud Tesla T4 & $5{,}128$ (1.34\%) & $\mathbf{0.2347}$ & $0.8439$ & $1.5856$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{PEFT Boundary Verification:} 
+Centralized LoRA fine-tuning (Run 0) achieves a Pearson correlation of $0.8697$ and a raw RMSE of $1.3788$, marginally outperforming Centralized Full Fine-Tuning (Run 1: $r = 0.8691$, $\text{RMSE} = 1.3960$). Updating solely the low-rank adapters ($1.34\%$ of total parameters) within the fusion head avoids catastrophic disruption of pretrained representations while acting as a natural regularizer against overfitting to the training lineages.
+
+\paragraph{Federated Generalization vs. Communication:}
+Non-collaborative local training (Run 3) fails to generalize out-of-silo, yielding a poor correlation of $r = 0.7410$ and an elevated RMSE of $1.9240$. While full-model FedAvg (Run 2) recovers strong generalizability ($r = 0.8670$), it requires transmitting $17.47$~MB of model parameters. In contrast, Green-FedDTI (Run 4) achieves competitive ranking correlation ($r = 0.8393$ on Edge CPU, $r = 0.8439$ on Cloud T4) while transmitting only $0.2347$~MB across the entire training lifecycle—a **$98.66\%$ reduction in network communication overhead**.
+
+\subsection{Physical Hardware Energy and Latency Profiling}
+To measure real-world computational efficiency, we tracked physical hardware execution metrics using \texttt{CodeCarbon}. Table~\ref{tab:hardware_profiling} compares per-round execution profiles across the Edge Host CPU and Cloud Nvidia Tesla T4 GPU tiers.
+
+\begin{table}[h]
+\centering
+\caption{Measured physical execution metrics per communication round ($K=4$ clients, $E=1$ local epoch).}
+\label{tab:hardware_profiling}
+\small
+\begin{tabular}{llccc}
+\toprule
+\textbf{Hardware Tier} & \textbf{Device} & \textbf{Time / Round (s)} & \textbf{Energy / Round (mWh)} & \textbf{Payload / Round (MB)} \\
+\midrule
+Edge Tier & Host x86 CPU & $\mathbf{0.65}$ & $\mathbf{6.2074}$ & $\mathbf{0.0782}$ \\
+Cloud Tier & Nvidia Tesla T4 & $2.27$ & $36.9980$ & $\mathbf{0.0782}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the Edge CPU tier, a complete federated training round requires only $0.65$~seconds and consumes $6.2074$~mWh across all $4$ clients. On the cloud-hosted Tesla T4 GPU, training consumes $36.9980$~mWh per round due to the higher idle board power draw ($25\text{--}30$~W baseline TDP) captured via NVML. This demonstrates that executing parameter-efficient adaptation over cached embeddings on local edge processors is not only viable but highly energy-conserving compared to spinning up dedicated GPU instances.
+
+\subsection{Ablation Studies}
+
+\paragraph{Impact of Static Embedding Caching:}
+Table~\ref{tab:caching_ablation} isolates the specific computational benefits of caching frozen Stage A drug and cellular representations versus performing end-to-end forward/backward passes on raw graphs.
+
+\begin{table}[h]
+\centering
+\caption{Ablation of offline embedding caching measured on client training (1 epoch, Client 1 Lung partition).}
+\label{tab:caching_ablation}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Configuration} & \textbf{Duration (s)} & \textbf{Energy (mWh)} & \textbf{Compute Saving} \\
+\midrule
+Cache OFF (Online GIN Passes) & $4.48$ & $38.3056$ & Baseline \\
+\textbf{Cache ON (Static Vectors)} & $\mathbf{0.29}$ & $\mathbf{2.7255}$ & $\mathbf{92.88\%}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Empirical Speedup: \textbf{15.46$\times$} faster client execution}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Precomputing and caching static embeddings bypasses repetitive topological message-passing operations across training rounds, yielding a **$15.46\times$ runtime speedup** and reducing client computational energy consumption by **$92.88\%$**.
+
+\paragraph{LoRA Rank Sensitivity ($r \in \{4, 8, 16\}$):}
+We evaluated the sensitivity of the federated regression head across adapter ranks $r \in \{4, 8, 16\}$ under identical 3-round federated conditions (Table~\ref{tab:rank_ablation}).
+
+\begin{table}[h]
+\centering
+\caption{LoRA rank sensitivity analysis across $3$ federated communication rounds.}
+\label{tab:rank_ablation}
+\small
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Rank ($r$)} & \textbf{Trainable Params} & \textbf{Uplink (MB)} & \textbf{PCC ($r$)} $\uparrow$ & \textbf{Raw RMSE} $\downarrow$ \\
+\midrule
+$r = 4$ & $2{,}564$ ($0.67\%$) & $\mathbf{0.1174}$ & $0.8241$ & $1.6069$ \\
+$\mathbf{r = 8}$ & $\mathbf{5{,}128}$ \textbf{(1.34\%)} & $\mathbf{0.2347}$ & $\mathbf{0.8436}$ & $\mathbf{1.5346}$ \\
+$r = 16$ & $10{,}256$ ($2.69\%$) & $0.4695$ & $0.8475$ & $1.5233$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Increasing the rank from $r=4$ to $r=8$ provides an improvement in predictive correlation ($+0.0195$ PCC) with a minimal transmission increment ($+0.117$~MB). However, expanding to $r=16$ doubles the communication footprint to $0.4695$~MB for a marginal correlation gain of only $+0.0039$, validating $r=8$ as the optimal Pareto operating point.

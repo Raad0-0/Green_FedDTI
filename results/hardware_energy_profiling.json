@@ -1,0 +1,12 @@
+{
+    "run2_full_fedavg": {
+        "wall_clock_sec_per_round": 12.21,
+        "energy_mwh_per_round": 118.7509
+    },
+    "run4_green_feddti": {
+        "wall_clock_sec_per_round": 0.65,
+        "energy_mwh_per_round": 6.2074
+    },
+    "speedup_factor": 18.74,
+    "energy_reduction_pct": 94.77
+}
