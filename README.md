@@ -2,7 +2,6 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Official implementation and empirical benchmarking suite for **Green-FedDTI**, a communication-optimized and energy-aware federated learning framework for multimodal drug sensitivity prediction ($\ln(\text{IC}_{50})$).
 
@@ -24,57 +23,113 @@ Predicting drug sensitivity across institutional healthcare silos is critical fo
 ## 2. Directory Structure
 
 ```text
-green_feddti/
-├── checkpoints/                        # Model checkpoints
-│   ├── stageA_best.pt                  # Pretrained Stage A backbone weights
-│   ├── stageB_centralized_lora_best.pt # Centralized LoRA PEFT baseline
-│   └── stageB_green_feddti_lora_global.pt # Final federated global model
+Green_FedDTI/
+├── .gitignore
+├── README.md
+├── requirements.txt                    # Python runtime dependencies
 ├── data/
-│   ├── raw/                            # Raw GDSC1, GDSC2, and CCLE files
-│   └── processed/
+│   └── processed/                      # Processed data only (see note below)
 │       ├── cached_cell_embeddings.pt   # Cached 128-d miRNA representations
 │       ├── cached_drug_embeddings.pt   # Cached 128-d GIN molecular representations
+│       ├── drug_graphs.pt
+│       ├── gdsc_smiles_master.csv
+│       ├── mirna_features.pt
+│       ├── mirna_meta.json
+│       ├── smiles_cache.json
 │       ├── target_norm_stats.json      # Response normalization statistics (mean, std)
 │       └── splits/                     # Non-IID tissue silo partitions
 │           ├── client_1_lung_train.csv
+│           ├── client_1_lung_test.csv
 │           ├── client_2_lymphoid_train.csv
+│           ├── client_2_lymphoid_test.csv
 │           ├── client_3_breast_train.csv
+│           ├── client_3_breast_test.csv
 │           ├── client_4_esophagus_stomach_train.csv
+│           ├── client_4_esophagus_stomach_test.csv
+│           ├── stageA_train.csv
+│           ├── stageA_val.csv
+│           ├── stageA_test.csv
+│           ├── stageB_centralized_pooled_train.csv
 │           └── stageB_other_lineages_test.csv # Held-out zero-shot evaluation
 ├── experiments/                        # Experiment and profiling runners
 │   ├── compile_master_results.py       # Aggregates master results tables
+│   ├── generate_paper_artifacts.py     # Generates paper tables/artifacts
+│   ├── generate_paper_figures.py       # Generates paper figures
+│   ├── kaggle_t4_runner.py             # Kaggle T4 runner (currently empty)
 │   ├── package_kaggle_assets.py        # Bundles assets for cloud profiling
 │   ├── run_caching_ablation.py         # Offline caching vs. online GIN ablation
+│   ├── run_centralized_baseline.py     # Centralized full fine-tuning baseline
+│   ├── run_centralized_lora.py         # Centralized LoRA PEFT baseline
 │   ├── run_energy_benchmark.py         # CodeCarbon physical power profiler
 │   ├── run_federated_lora.py           # Decentralized Stage B federated engine
-│   └── run_rank_ablation.py            # LoRA rank sensitivity (r in {4, 8, 16})
-├── logs/                               # CodeCarbon hardware emission logs
+│   ├── run_isolated_baselines.py       # Local-only (non-collaborative) baselines
+│   ├── run_memory_ablation.py          # Memory ablation
+│   ├── run_rank_ablation.py            # LoRA rank sensitivity (r in {4, 8, 16})
+│   └── run_sparsification_benchmark.py # Sparsification benchmark
 ├── manuscript/                         # LaTeX publication manuscript source files
-│   ├── abstract_conclusion.tex
+│   ├── abstract_conclusion.tex         # Abstract and conclusion
 │   ├── main.tex
 │   ├── references.bib
 │   ├── section1_intro_section2_related.tex
 │   ├── section3_methodology.tex
 │   ├── section4_experimental_setup.tex
 │   ├── section5_results.tex
-│   ├── section6_discussion.tex
-│   └── section7_conclusion.tex
-├── results/                            # JSON results logs
+│   └── section6_discussion.tex
+├── preprocessing/                      # Data preparation scripts
+│   ├── align_and_gate.py
+│   ├── align_triplets.py
+│   ├── build_smiles_map.py
+│   ├── cache_embeddings.py
+│   ├── check_data.py
+│   ├── create_splits.py
+│   ├── featurize_drugs.py
+│   ├── fetch_smiles.py
+│   ├── inspect_details.py
+│   └── process_mirna.py
+├── results/                            # JSON results logs, tables and figures
 │   ├── caching_ablation_benchmark.json
+│   ├── centralized_baseline_benchmark.json
 │   ├── centralized_lora_run0.json
 │   ├── federated_lora_benchmark.json
+│   ├── figure1_pareto_comm_vs_pcc.pdf
+│   ├── figure1_pareto_comm_vs_pcc.png
+│   ├── figure2_energy_latency_breakdown.pdf
+│   ├── figure2_energy_latency_breakdown.png
+│   ├── figures/
+│   │   └── comm_vs_pcc_pareto.png
 │   ├── hardware_energy_profiling.json
+│   ├── isolated_clients_benchmark.json
 │   ├── lora_rank_ablation.json
+│   ├── main_benchmark_table.md
 │   ├── master_hardware_tier_results.csv
-│   └── master_paper_results.csv
+│   ├── master_paper_results.csv
+│   ├── memory_ablation_benchmark.json
+│   └── sparsification_benchmark.json
 ├── src/                                # Core library modules
 │   ├── dataset.py                      # Data loaders and molecular graph collators
 │   ├── energy_tracker.py               # CodeCarbon offline tracker interface
+│   ├── evaluate_stageB.py              # Stage B evaluation
+│   ├── federated_train.py              # Federated training logic
 │   ├── lora.py                         # LoRALinear and independent aggregation logic
-│   └── model.py                        # GIN, miRNA MLP, and fusion regression head
-├── requirements.txt                    # Python runtime dependencies
-└── README.md
+│   ├── model.py                        # GIN, miRNA MLP, and fusion regression head
+│   ├── sparsification.py               # Sparsification logic
+│   └── train_stageA.py                 # Stage A pretraining
+└── tests/
+    ├── test_dataset.py
+    ├── test_lora.py
+    ├── test_model.py
+    └── test_sparsification.py
 ```
+
+### What is not in this repo (and why)
+
+Raw data and trained weights are intentionally not committed — they are too large, and they are ignored in `.gitignore`:
+
+- `data/raw/` — raw GDSC1, GDSC2, and CCLE files. Not uploaded because of size. Rebuild the processed data from the raw files with the scripts in `preprocessing/` (e.g. `fetch_smiles.py`, `process_mirna.py`, `featurize_drugs.py`, `create_splits.py`, `cache_embeddings.py`).
+- `checkpoints/` — model weights (`stageA_best.pt`, `stageB_centralized_lora_best.pt`, `stageB_green_feddti_lora_global.pt`). Not committed. Retrain with `src/train_stageA.py` / `experiments/run_federated_lora.py` to reproduce them.
+- `logs/` — CodeCarbon hardware emission logs. Not committed.
+
+`data/processed/` *is* committed, so the experiments can run from the cached embeddings and splits without the raw files.
 
 ---
 
@@ -87,8 +142,8 @@ green_feddti/
 ### Setup
 ```bash
 # Clone the repository
-git clone [https://github.com/your-username/green_feddti.git](https://github.com/your-username/green_feddti.git)
-cd green_feddti
+git clone https://github.com/Raad0-0/Green_FedDTI.git
+cd Green_FedDTI
 
 # Create and activate virtual environment
 python -m venv venv
@@ -153,7 +208,7 @@ All experiments are logged directly from reproducible code runs evaluated on the
 - **Communication Reduction:** **98.66% payload reduction** (0.2347 MB vs. 17.47 MB).
 - **PEFT Accuracy:** Centralized LoRA strictly matches and slightly exceeds Full Fine-Tuning (+0.0006 PCC, -0.0172 RMSE), acting as an effective regularizer.
 
-### Physical Energy & Runtime Profiling (CodeCarbon, ISO "BGD")
+### Physical Energy & Runtime Profiling (CodeCarbon, ISO \"BGD\")
 | Metric (Per Round) | Full-Model FedAvg (Online GIN) | Green-FedDTI (LoRA + Cache) | Improvement |
 | :--- | :--- | :--- | :--- |
 | **Edge Wall-Clock Duration** | 9.22 s | 0.45 s | **20.68× Speedup** |
