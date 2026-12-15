@@ -1,0 +1,73 @@
+# Green-FedDTI .gitignore
+# Verified against branch fixed-10round-rerun, the local tree, and new code
+# from this chat: fixed runners, --unweighted, caching ablation, make_figures.py.
+# Tracked inputs the code actually opens:
+#   data/processed/** (splits, cached embeddings, drug graphs,
+#   miRNA features, target_norm_stats.json, SMILES files)
+#   checkpoints/stageA_best.pt (loaded by federated/centralized/
+#   energy/memory/sparsification runners and cache_embeddings.py)
+# Ignored: raw downloads, generated Stage B checkpoints, prediction
+# dumps, emissions logs, asset copies, environments and caches.
+
+# Virtual environments / secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+.kaggle/
+
+# Python / testing cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data: ignore raw downloads, keep processed data the code runs on
+# Raw inputs (preprocessing/create_splits.py, process_mirna.py):
+#   GDSC1/GDSC2 fitted dose response, CCLE_miRNA_MIMAT.csv, Model.csv
+data/*
+!data/processed/
+!data/processed/**
+!data/.gitkeep
+
+# Checkpoints: Stage A is a required input, Stage B files are outputs
+checkpoints/*
+!checkpoints/stageA_best.pt
+logs/
+
+# Generated outputs
+results/*.npz
+results_seed42/*.npz
+results_seed123/*.npz
+results_seed456/*.npz
+emissions.csv
+
+# Asset copies / archives (duplicates of tracked processed data)
+GreenFedDTI2_assets/
+*.zip
+kaggle_assets.zip
+path.txt
+
+# Manuscript lives on Overleaf / Drive, linked from README; not in git
+manuscript/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# OS & IDE metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

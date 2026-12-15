@@ -1,0 +1,7 @@
+{
+    "paradigm": "Centralized LoRA (Run 0, r=8)",
+    "trainable_parameters": 5128,
+    "test_pcc": 0.8697,
+    "test_scc": 0.8449,
+    "test_rmse_raw": 1.3788
+}

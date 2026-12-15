@@ -1,0 +1,38 @@
+[
+    {
+        "keep_ratio": 0.2,
+        "sparsity": "80%",
+        "use_memory": false,
+        "total_comm_mb": 3.49,
+        "test_pcc": 0.8646,
+        "test_scc": 0.8382,
+        "test_rmse_raw": 1.4623
+    },
+    {
+        "keep_ratio": 0.2,
+        "sparsity": "80%",
+        "use_memory": true,
+        "total_comm_mb": 3.49,
+        "test_pcc": 0.8634,
+        "test_scc": 0.838,
+        "test_rmse_raw": 1.4259
+    },
+    {
+        "keep_ratio": 0.1,
+        "sparsity": "90%",
+        "use_memory": false,
+        "total_comm_mb": 1.75,
+        "test_pcc": 0.8613,
+        "test_scc": 0.8356,
+        "test_rmse_raw": 1.5373
+    },
+    {
+        "keep_ratio": 0.1,
+        "sparsity": "90%",
+        "use_memory": true,
+        "total_comm_mb": 1.75,
+        "test_pcc": 0.8645,
+        "test_scc": 0.8388,
+        "test_rmse_raw": 1.4298
+    }
+]

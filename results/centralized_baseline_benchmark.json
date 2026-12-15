@@ -1,0 +1,8 @@
+{
+    "paradigm": "Centralized Pooled (Upper Bound)",
+    "train_samples": 14047,
+    "epochs": 3,
+    "test_pcc": 0.8691,
+    "test_scc": 0.8447,
+    "test_rmse_raw": 1.396
+}
