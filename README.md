@@ -11,7 +11,8 @@ learning framework for multimodal drug sensitivity prediction
 ## Paper
 
 The manuscript is maintained on Overleaf and is not tracked in this
-repository. This repository contains the code, processed data, Stage A
+repository: [paper (Google Drive)](https://drive.google.com/drive/folders/1NRcnfOAU0P1oH1TINTNQjwL9Tfem00_9?usp=sharing).
+This repository contains the code, processed data, Stage A
 checkpoint, figures, and result summaries needed to reproduce the
 paper's results.
 
