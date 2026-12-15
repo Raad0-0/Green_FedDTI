@@ -2,25 +2,40 @@
     {
         "rank": 4,
         "trainable_params": 2564,
-        "comm_payload_mb": 0.1174,
-        "test_pcc": 0.8241,
-        "test_scc": 0.7866,
-        "test_rmse_raw": 1.6069
+        "comm_payload_mb": 0.3912,
+        "rounds": 10,
+        "epochs_per_round": 3,
+        "seed": 42,
+        "test_pcc": 0.8671,
+        "test_scc": 0.8409,
+        "test_rmse_raw": 1.4014,
+        "test_mae_raw": 1.0625,
+        "test_r2": 0.7479
     },
     {
         "rank": 8,
         "trainable_params": 5128,
-        "comm_payload_mb": 0.2347,
-        "test_pcc": 0.8436,
-        "test_scc": 0.8094,
-        "test_rmse_raw": 1.5346
+        "comm_payload_mb": 0.7825,
+        "rounds": 10,
+        "epochs_per_round": 3,
+        "seed": 42,
+        "test_pcc": 0.8661,
+        "test_scc": 0.8401,
+        "test_rmse_raw": 1.4072,
+        "test_mae_raw": 1.066,
+        "test_r2": 0.7458
     },
     {
         "rank": 16,
         "trainable_params": 10256,
-        "comm_payload_mb": 0.4695,
-        "test_pcc": 0.8475,
-        "test_scc": 0.8167,
-        "test_rmse_raw": 1.5233
+        "comm_payload_mb": 1.5649,
+        "rounds": 10,
+        "epochs_per_round": 3,
+        "seed": 42,
+        "test_pcc": 0.8665,
+        "test_scc": 0.8407,
+        "test_rmse_raw": 1.4023,
+        "test_mae_raw": 1.0605,
+        "test_r2": 0.7475
     }
 ]

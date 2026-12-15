@@ -1,12 +1,55 @@
 {
+    "config": {
+        "client_id": 1,
+        "client_name": "Lung",
+        "train_file": "client_1_lung_train.csv",
+        "n_samples": 6136,
+        "epochs": 1,
+        "seed": 42,
+        "rank": 8,
+        "alpha": 16.0,
+        "lr": 0.001,
+        "batch_size": 64,
+        "repeats": 1,
+        "warmup_batches": 1,
+        "device": "cpu",
+        "scope_note": "One client, stated epochs; not a full federated round (4 clients x 3 epochs)."
+    },
+    "carbon_intensity_g_per_kwh": 630.0,
     "cache_on": {
-        "duration_sec": 0.29,
-        "energy_mwh": 2.7255
+        "duration_sec": 0.2533,
+        "energy_mwh": 2.7356,
+        "co2_g_codecarbon": 0.001904,
+        "co2_g_constant_630": 0.001723,
+        "mean_train_loss": 0.310952,
+        "runs": [
+            {
+                "duration_sec": 0.25325680000241846,
+                "energy_mwh": 2.7356161114143234,
+                "co2_g_codecarbon": 0.0019043444436388532,
+                "co2_g_constant_630": 0.0017234381501910238,
+                "mean_train_loss": 0.310952392655681,
+                "samples_seen": 6136
+            }
+        ]
     },
     "cache_off": {
-        "duration_sec": 4.48,
-        "energy_mwh": 38.3056
+        "duration_sec": 1.2813,
+        "energy_mwh": 14.12,
+        "co2_g_codecarbon": 0.009829,
+        "co2_g_constant_630": 0.008896,
+        "mean_train_loss": 0.310952,
+        "runs": [
+            {
+                "duration_sec": 1.2812602000049083,
+                "energy_mwh": 14.11999500034401,
+                "co2_g_codecarbon": 0.009829352119589477,
+                "co2_g_constant_630": 0.008895596850216727,
+                "mean_train_loss": 0.31095239129573143,
+                "samples_seen": 6136
+            }
+        ]
     },
-    "speedup_ratio": 15.46,
-    "energy_reduction_pct": 92.88
+    "speedup_ratio": 5.06,
+    "energy_reduction_pct": 80.63
 }

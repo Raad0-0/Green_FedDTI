@@ -1,41 +1,55 @@
 {
+    "epochs": 30,
+    "total_epochs": 30,
+    "seed": 42,
+    "lr": 0.0005,
     "clients": [
         {
             "client_id": 1,
             "client_name": "Lung",
             "samples": 6136,
-            "test_pcc": 0.8577,
-            "test_scc": 0.8315,
-            "test_rmse_raw": 1.4374
+            "test_pcc": 0.8546,
+            "test_scc": 0.8288,
+            "test_rmse_raw": 1.4608,
+            "test_mae_raw": 1.0907,
+            "test_r2": 0.726
         },
         {
             "client_id": 2,
             "client_name": "Lymphoid",
             "samples": 3658,
-            "test_pcc": 0.831,
-            "test_scc": 0.8062,
-            "test_rmse_raw": 1.8661
+            "test_pcc": 0.8132,
+            "test_scc": 0.7826,
+            "test_rmse_raw": 1.9648,
+            "test_mae_raw": 1.5457,
+            "test_r2": 0.5044
         },
         {
             "client_id": 3,
             "client_name": "Breast",
             "samples": 2144,
-            "test_pcc": 0.8447,
-            "test_scc": 0.8162,
-            "test_rmse_raw": 1.5306
+            "test_pcc": 0.8382,
+            "test_scc": 0.8131,
+            "test_rmse_raw": 1.5285,
+            "test_mae_raw": 1.1394,
+            "test_r2": 0.7001
         },
         {
             "client_id": 4,
             "client_name": "Esophagus/Stomach",
             "samples": 2109,
-            "test_pcc": 0.8517,
-            "test_scc": 0.8237,
-            "test_rmse_raw": 1.4772
+            "test_pcc": 0.8457,
+            "test_scc": 0.8223,
+            "test_rmse_raw": 1.5098,
+            "test_mae_raw": 1.1128,
+            "test_r2": 0.7073
         }
     ],
     "average_isolated": {
-        "pcc": 0.8463,
-        "scc": 0.8194,
-        "rmse_raw": 1.5778
+        "pcc": 0.8379,
+        "scc": 0.8117,
+        "rmse_raw": 1.616,
+        "mae_raw": 1.2222,
+        "r2": 0.6594
     }
 }
